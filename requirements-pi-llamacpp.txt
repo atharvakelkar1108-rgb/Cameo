@@ -1,0 +1,5 @@
+# Raspberry Pi dependencies for the llama.cpp (GGUF) backend.
+# No PyTorch / transformers needed: the model runs inside llama-server.
+flask>=3.0.0
+pillow>=10.0.0
+psutil>=5.9.0

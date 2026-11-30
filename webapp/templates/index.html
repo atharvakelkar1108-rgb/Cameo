@@ -1,0 +1,4818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CAMEO | Compressed AI for Multimodal Edge Optimization</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #07111f;
+            --panel: #0d1b2d;
+            --panel-2: #10233a;
+            --border: rgba(255,255,255,0.09);
+            --text: #edf5ff;
+            --muted: #8ea5bd;
+            --accent: #46b3ff;
+            --accent-2: #7c5cff;
+            --success: #39d98a;
+            --warning: #ffbd59;
+            --danger: #ff6b7a;
+            --shadow: 0 18px 50px rgba(0,0,0,0.28);
+        }
+
+        body {
+            font-family: Inter, Segoe UI, Arial, sans-serif;
+            background:
+                radial-gradient(circle at 10% 0%, rgba(70,179,255,0.10), transparent 28%),
+                radial-gradient(circle at 90% 10%, rgba(124,92,255,0.12), transparent 30%),
+                var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        /* =========================
+           APP LAYOUT
+        ========================= */
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            background: rgba(7,17,31,0.92);
+            border-right: 1px solid var(--border);
+            backdrop-filter: blur(18px);
+            padding: 24px 16px;
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 10px 28px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            box-shadow: 0 10px 30px rgba(70,179,255,0.22);
+        }
+
+        .brand-title {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .brand-subtitle {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .nav-label {
+            color: #607891;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 0 12px 9px;
+        }
+
+        .nav-item {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            padding: 12px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-align: left;
+            margin-bottom: 5px;
+            transition: 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(
+                90deg,
+                rgba(70,179,255,0.15),
+                rgba(124,92,255,0.10)
+            );
+            color: white;
+            border: 1px solid rgba(70,179,255,0.15);
+        }
+
+        .nav-icon {
+            width: 22px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 22px;
+            left: 16px;
+            right: 16px;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.025);
+        }
+
+        .status-line {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 10px rgba(57,217,138,0.6);
+        }
+
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 72px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 34px;
+            background: rgba(7,17,31,0.68);
+            backdrop-filter: blur(15px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 750;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .top-status {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(57,217,138,0.18);
+            background: rgba(57,217,138,0.06);
+            color: #9eeac4;
+            font-size: 12px;
+        }
+
+        .content {
+            padding: 30px 34px 45px;
+            max-width: 1500px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* =========================
+           COMMON
+        ========================= */
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 6px;
+            max-width: 760px;
+            line-height: 1.6;
+        }
+
+        .grid {
+            display: grid;
+            gap: 18px;
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .card {
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(255,255,255,0.045),
+                    rgba(255,255,255,0.018)
+                );
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+        }
+
+        .metric-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::after {
+            content: "";
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            right: -35px;
+            top: -35px;
+            background: rgba(70,179,255,0.08);
+            border-radius: 50%;
+        }
+
+        .metric-label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .metric-value {
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .metric-meta {
+            color: #70879e;
+            font-size: 11px;
+            margin-top: 7px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 20px;
+            padding: 5px 9px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .badge-blue {
+            background: rgba(70,179,255,0.10);
+            color: #8dd4ff;
+            border: 1px solid rgba(70,179,255,0.16);
+        }
+
+        .badge-green {
+            background: rgba(57,217,138,0.10);
+            color: #88e9b9;
+            border: 1px solid rgba(57,217,138,0.16);
+        }
+
+        .badge-purple {
+            background: rgba(124,92,255,0.11);
+            color: #b6a6ff;
+            border: 1px solid rgba(124,92,255,0.18);
+        }
+
+        .badge-yellow {
+            background: rgba(255,189,89,0.10);
+            color: #ffd18b;
+            border: 1px solid rgba(255,189,89,0.16);
+        }
+
+        /* =========================
+           HERO
+        ========================= */
+
+        .hero {
+            padding: 27px;
+            border-radius: 21px;
+            border: 1px solid rgba(70,179,255,0.15);
+            background:
+                radial-gradient(
+                    circle at 90% 10%,
+                    rgba(124,92,255,0.20),
+                    transparent 35%
+                ),
+                radial-gradient(
+                    circle at 20% 90%,
+                    rgba(70,179,255,0.10),
+                    transparent 30%
+                ),
+                rgba(255,255,255,0.025);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 780px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            line-height: 1.12;
+            margin: 12px 0 12px;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(90deg, #75d1ff, #a795ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--muted);
+            line-height: 1.65;
+            font-size: 13px;
+        }
+
+        .hero-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        /* =========================
+           PROGRESS
+        ========================= */
+
+        .progress {
+            width: 100%;
+            height: 7px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.06);
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            transition: width 0.4s ease;
+        }
+
+        /* =========================
+           WORKSPACE
+        ========================= */
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 18px;
+        }
+
+        .upload-zone {
+            min-height: 300px;
+            border: 1.5px dashed rgba(70,179,255,0.28);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+            background: rgba(70,179,255,0.025);
+            transition: 0.2s;
+        }
+
+        .upload-zone:hover {
+            border-color: rgba(70,179,255,0.55);
+            background: rgba(70,179,255,0.045);
+        }
+
+        .upload-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            font-size: 28px;
+            background: rgba(70,179,255,0.10);
+            margin-bottom: 14px;
+        }
+
+        .upload-title {
+            font-weight: 750;
+            margin-bottom: 7px;
+        }
+
+        .upload-help {
+            color: var(--muted);
+            font-size: 11px;
+            max-width: 320px;
+            line-height: 1.5;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            justify-content: center;
+        }
+
+        .btn {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.045);
+            color: var(--text);
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            border: 0;
+            background: linear-gradient(135deg, #319fe8, #6951dc);
+            box-shadow: 0 9px 25px rgba(70,179,255,0.18);
+            font-weight: 750;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-danger {
+            color: #ff9da7;
+        }
+
+        .preview {
+            max-width: 100%;
+            max-height: 260px;
+            border-radius: 14px;
+            display: none;
+            object-fit: contain;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .video-preview {
+            display: none;
+        }
+
+        .video-metrics {
+            display: none;
+            margin-top: 14px;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .video-metrics strong {
+            color: var(--text);
+        }
+
+        .video-evidence {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .video-evidence-card {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.025);
+        }
+
+        .video-evidence-card img {
+            display: block;
+            width: 100%;
+            max-height: 180px;
+            object-fit: contain;
+            background: #050b12;
+        }
+
+        .video-evidence-caption {
+            padding: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .control-group {
+            margin-bottom: 17px;
+        }
+
+        .control-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        select,
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 11px 12px;
+            color: var(--text);
+            background: rgba(0,0,0,0.18);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent);
+        }
+
+        select:focus,
+        input:focus {
+            border-color: rgba(70,179,255,0.45);
+        }
+
+        select option {
+            background: #0d1b2d;
+        }
+
+        .question-box {
+            display: none;
+            margin-top: 8px;
+        }
+
+        .result-card {
+            margin-top: 18px;
+        }
+
+        .result-text {
+            font-size: 17px;
+            line-height: 1.65;
+            white-space: pre-line;
+            padding: 17px;
+            border-radius: 13px;
+            background: rgba(70,179,255,0.045);
+            border: 1px solid rgba(70,179,255,0.10);
+            min-height: 75px;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .result-stat {
+            padding: 12px;
+            background: rgba(255,255,255,0.025);
+            border-radius: 11px;
+            border: 1px solid var(--border);
+        }
+
+        .result-stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 4px;
+        }
+
+        .result-stat strong {
+            font-size: 13px;
+        }
+
+        /* =========================
+           ADAPTIVE PANEL
+        ========================= */
+
+        .decision-card {
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(57,217,138,0.06),
+                    rgba(70,179,255,0.035)
+                );
+            border: 1px solid rgba(57,217,138,0.13);
+        }
+
+        .decision-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .decision-model {
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .decision-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px;
+        }
+
+        .decision-item {
+            padding: 12px;
+            border: 1px solid var(--border);
+            background: rgba(0,0,0,0.12);
+            border-radius: 11px;
+        }
+
+        .decision-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        .decision-item strong {
+            font-size: 13px;
+        }
+
+        .why-box {
+            margin-top: 14px;
+            padding: 13px;
+            border-radius: 11px;
+            background: rgba(255,255,255,0.025);
+            border: 1px solid var(--border);
+            color: #a8b9ca;
+            font-size: 11px;
+            line-height: 1.65;
+        }
+
+        /* =========================
+           COMPARISON
+        ========================= */
+
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th,
+        td {
+            padding: 13px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            background: rgba(255,255,255,0.025);
+        }
+
+        td {
+            color: #d7e4f1;
+        }
+
+        tr:last-child td {
+            border-bottom: 0;
+        }
+
+        tr.highlight {
+            background: rgba(57,217,138,0.035);
+        }
+
+        .model-name {
+            font-weight: 750;
+        }
+
+        .compression {
+            color: #8de8ba;
+            font-weight: 700;
+        }
+
+        .benchmark-note {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* =========================
+           SIMULATOR
+        ========================= */
+
+        .simulation-layout {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 18px;
+        }
+
+        .simulation-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px;
+        }
+
+        .simulation-form .full {
+            grid-column: 1 / -1;
+        }
+
+        .simulate-button {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .simulation-empty {
+            min-height: 280px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            color: var(--muted);
+            padding: 30px;
+        }
+
+        .simulation-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        /* =========================
+           MONITORING
+        ========================= */
+
+        .monitor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .monitor-item {
+            margin-bottom: 18px;
+        }
+
+        .monitor-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .monitor-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            font-size: 12px;
+        }
+
+        .monitor-head span:first-child {
+            color: var(--muted);
+        }
+
+        .monitor-head strong {
+            font-size: 12px;
+        }
+
+        .system-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .info-box {
+            padding: 14px;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.025);
+            border-radius: 12px;
+        }
+
+        .info-box span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        .info-box strong {
+            font-size: 15px;
+        }
+
+        /* =========================
+           ARCHITECTURE
+        ========================= */
+
+        .architecture {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .arch-box {
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.035);
+            border: 1px solid var(--border);
+            text-align: center;
+            min-width: 125px;
+        }
+
+        .arch-box strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .arch-box span {
+            color: var(--muted);
+            font-size: 9px;
+        }
+
+        .arrow {
+            color: #5f7892;
+            font-size: 18px;
+        }
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        .footer-note {
+            margin-top: 28px;
+            text-align: center;
+            color: #617991;
+            font-size: 10px;
+            line-height: 1.6;
+        }
+
+        /* =========================
+           CAMERA MODAL
+        ========================= */
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.72);
+            backdrop-filter: blur(7px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-card {
+            width: min(650px, 100%);
+            background: #0c1929;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 30px 100px rgba(0,0,0,0.45);
+        }
+
+        video {
+            width: 100%;
+            border-radius: 13px;
+            background: black;
+            margin: 13px 0;
+        }
+
+        #cameraStatus {
+            max-width: none;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .camera-live-output {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,0.03);
+            color: var(--text);
+            font-size: 13px;
+            line-height: 1.45;
+            max-height: 140px;
+            overflow: auto;
+            white-space: pre-wrap;
+        }
+
+        /* =========================
+           LOADING
+        ========================= */
+
+        .loading {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .loading.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255,255,255,0.12);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .error {
+            color: #ff9ba5;
+            background: rgba(255,107,122,0.07);
+            border: 1px solid rgba(255,107,122,0.15);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1100px) {
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .workspace,
+            .simulation-layout,
+            .monitor-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 780px) {
+            .sidebar {
+                width: 70px;
+                padding: 15px 9px;
+            }
+
+            .brand-text,
+            .nav-label,
+            .nav-item span:not(.nav-icon),
+            .sidebar-footer {
+                display: none;
+            }
+
+            .brand {
+                justify-content: center;
+                padding-bottom: 20px;
+            }
+
+            .nav-item {
+                justify-content: center;
+            }
+
+            .main {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .content {
+                padding: 20px 15px;
+            }
+
+            .grid-4,
+            .grid-3,
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .result-stats,
+            .decision-grid,
+            .system-info {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 25px;
+            }
+
+            .simulation-form {
+                grid-template-columns: 1fr;
+            }
+
+            .simulation-form .full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">◈</div>
+
+            <div class="brand-text">
+                <div class="brand-title">CAMEO</div>
+                <div class="brand-subtitle">Compressed AI for Multimodal Edge Optimization</div>
+            </div>
+        </div>
+
+        <div class="nav-label">Platform</div>
+
+        <button class="nav-item active" data-page="dashboard">
+            <span class="nav-icon">⌂</span>
+            <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-page="workspace">
+            <span class="nav-icon">✦</span>
+            <span>AI Workspace</span>
+        </button>
+
+        <button class="nav-item" data-page="compression">
+            <span class="nav-icon">⇩</span>
+            <span>Model Compressor</span>
+        </button>
+
+        <button class="nav-item" data-page="comparison">
+            <span class="nav-icon">▥</span>
+            <span>Model Comparison</span>
+        </button>
+
+        <button class="nav-item" data-page="review">
+            <span class="nav-icon">✓</span>
+            <span>Review Pack</span>
+        </button>
+
+        <button class="nav-item" data-page="simulation">
+            <span class="nav-icon">◉</span>
+            <span>Device Simulation</span>
+        </button>
+
+        <button class="nav-item" data-page="monitoring">
+            <span class="nav-icon">◌</span>
+            <span>Device Monitoring</span>
+        </button>
+
+        <div class="sidebar-footer">
+            <div class="status-line">
+                <span class="status-dot"></span>
+                <span>Inference engine online</span>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- =========================
+         MAIN
+    ========================== -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+                <div class="page-title" id="topTitle">
+                    Edge AI Dashboard
+                </div>
+
+                <div class="page-subtitle" id="topSubtitle">
+                    Adaptive multimodal inference for resource-constrained devices
+                </div>
+            </div>
+
+            <div class="top-status">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+
+        </header>
+
+
+        <section class="content">
+
+
+            <!-- =====================================================
+                 DASHBOARD
+            ====================================================== -->
+
+            <div class="page active" id="page-dashboard">
+
+                <div class="hero">
+
+                    <div class="hero-content">
+
+                        <span class="badge badge-blue">
+                            RESOURCE-AWARE MULTIMODAL AI
+                        </span>
+
+                        <h1>
+                            Efficient AI for
+                            <span>Edge Devices</span>
+                        </h1>
+
+                        <p>
+                            A resource-aware multimodal AI prototype that
+                            benchmarks compressed SmolVLM variants and
+                            dynamically selects a suitable model according
+                            to available device resources and optimization
+                            priorities.
+                        </p>
+
+                        <div class="hero-tags">
+
+                            <span class="badge badge-green">
+                                SmolVLM-256M
+                            </span>
+
+                            <span class="badge badge-purple">
+                                Dynamic INT8
+                            </span>
+
+                            <span class="badge badge-blue">
+                                Adaptive Selection
+                            </span>
+
+                            <span class="badge badge-yellow">
+                                Edge Ready
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="grid grid-4">
+
+                    <div class="card metric-card">
+                        <div class="metric-label">
+                            Current Model
+                        </div>
+
+                        <div class="metric-value" id="dashModel">
+                            SmolVLM INT8
+                        </div>
+
+                        <div class="metric-meta">
+                            Adaptive selection
+                        </div>
+                    </div>
+
+
+                    <div class="card metric-card">
+                        <div class="metric-label">
+                            Model Size
+                        </div>
+
+                        <div class="metric-value" id="dashSize">
+                            330.61 MB
+                        </div>
+
+                        <div class="metric-meta">
+                            ~66.2% smaller than FP32
+                        </div>
+                    </div>
+
+
+                    <div class="card metric-card">
+                        <div class="metric-label">
+                            Available RAM
+                        </div>
+
+                        <div class="metric-value" id="dashRam">
+                            --
+                        </div>
+
+                        <div class="metric-meta">
+                            Current system
+                        </div>
+                    </div>
+
+
+                    <div class="card metric-card">
+                        <div class="metric-label">
+                            Last Inference
+                        </div>
+
+                        <div class="metric-value" id="dashLatency">
+                            --
+                        </div>
+
+                        <div class="metric-meta">
+                            Latest request
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="grid grid-2" style="margin-top:18px;">
+
+                    <div class="card">
+
+                        <div class="section-header">
+                            <div>
+                                <div class="section-title" style="font-size:17px;">
+                                    Adaptive Intelligence
+                                </div>
+
+                                <div class="section-description">
+                                    The selector evaluates resource constraints
+                                    and benchmark metrics before selecting a model.
+                                </div>
+                            </div>
+
+                            <span class="badge badge-green">
+                                ACTIVE
+                            </span>
+                        </div>
+
+
+                        <div class="architecture">
+
+                            <div class="arch-box">
+                                <strong>Device</strong>
+                                <span>RAM / CPU</span>
+                            </div>
+
+                            <div class="arrow">→</div>
+
+                            <div class="arch-box">
+                                <strong>Selector</strong>
+                                <span>Resource rules</span>
+                            </div>
+
+                            <div class="arrow">→</div>
+
+                            <div class="arch-box">
+                                <strong>Model</strong>
+                                <span>INT8 / FP32</span>
+                            </div>
+
+                            <div class="arrow">→</div>
+
+                            <div class="arch-box">
+                                <strong>Inference</strong>
+                                <span>Caption / VQA</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="section-title" style="font-size:17px;">
+                            Compression Impact
+                        </div>
+
+                        <div class="section-description">
+                            Serialized model size comparison from the benchmark.
+                        </div>
+
+                        <div style="margin-top:18px;">
+
+                            <div class="monitor-head">
+                                <span>FP32 Baseline</span>
+                                <strong>978.60 MB</strong>
+                            </div>
+
+                            <div class="progress">
+                                <div
+                                    class="progress-fill"
+                                    style="width:100%;">
+                                </div>
+                            </div>
+
+                        </div>
+
+
+                        <div style="margin-top:17px;">
+
+                            <div class="monitor-head">
+                                <span>INT8 Quantized</span>
+                                <strong>330.61 MB</strong>
+                            </div>
+
+                            <div class="progress">
+                                <div
+                                    class="progress-fill"
+                                    style="width:33.78%;">
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div style="margin-top:13px;">
+                            <span class="badge badge-green">
+                                66.2% serialized-size reduction
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="footer-note">
+                    Prototype for Efficient Multimodal AI using Model Compression
+                    for Resource-Constrained Devices.
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 AI WORKSPACE
+            ====================================================== -->
+
+            <div class="page" id="page-workspace">
+
+                <div class="section-header">
+
+                    <div>
+                        <div class="section-title">
+                            AI Workspace
+                        </div>
+
+                        <div class="section-description">
+                            Run image captioning or visual question answering
+                            using the adaptive model selection pipeline.
+                        </div>
+                    </div>
+
+                    <span class="badge badge-blue">
+                        LIVE INFERENCE
+                    </span>
+
+                </div>
+
+
+                <div class="workspace">
+
+                    <!-- UPLOAD -->
+
+                    <div class="card">
+
+                        <div
+                            class="upload-zone"
+                            id="uploadZone"
+                        >
+
+                            <img
+                                id="preview"
+                                class="preview"
+                                alt="Preview"
+                            >
+
+                            <video
+                                id="videoPreview"
+                                class="video-preview"
+                                controls
+                                playsinline
+                            ></video>
+
+                            <div
+                                id="uploadContent"
+                            >
+
+                                <div class="upload-icon">
+                                    ◫
+                                </div>
+
+                                <div class="upload-title">
+                                Upload an image or video
+                                </div>
+
+                                <div class="upload-help">
+                                Images are captioned directly. Videos are
+                                sampled for scene changes and get one concise
+                                caption for the most eventful frame.
+                                </div>
+
+                            </div>
+
+                            <input
+                                type="file"
+                                id="imageInput"
+                                accept="image/*,video/*"
+                                hidden
+                            >
+
+                            <div class="button-row">
+
+                                <button
+                                    class="btn btn-primary"
+                                    onclick="document.getElementById('imageInput').click()"
+                                >
+                                    Choose Image / Video
+                                </button>
+
+                                <button
+                                    class="btn"
+                                    id="cameraBtn"
+                                >
+                                    Use Camera
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CONTROLS -->
+
+                    <div class="card">
+
+                        <div class="section-title" style="font-size:18px;">
+                            Inference Configuration
+                        </div>
+
+                        <div class="section-description">
+                            Configure the task and deployment objective.
+                        </div>
+
+                        <div style="margin-top:20px;">
+
+                            <div class="control-group">
+
+                                <label class="control-label">
+                                    AI Task
+                                </label>
+
+                                <select id="taskSelect">
+
+                                    <option value="caption">
+                                        Image Captioning
+                                    </option>
+
+                                    <option value="vqa">
+                                        Visual Question Answering
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div
+                                class="control-group question-box"
+                                id="questionBox"
+                            >
+
+                                <label class="control-label">
+                                    Question
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="questionInput"
+                                    placeholder="Ask something about the image..."
+                                >
+
+                            </div>
+
+
+                            <div class="control-group">
+
+                                <label class="control-label">
+                                    Optimization Priority
+                                </label>
+
+                                <select id="prioritySelect">
+
+                                    <option value="auto">
+                                        Auto
+                                    </option>
+
+                                    <option value="fast">
+                                        Fast
+                                    </option>
+
+                                    <option value="balanced" selected>
+                                        Balanced
+                                    </option>
+
+                                    <option value="accuracy">
+                                        Accuracy
+                                    </option>
+
+                                    <option value="memory">
+                                        Memory
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="control-group">
+
+                                <label class="control-label">
+                                    Model Selection
+                                </label>
+
+                                <select id="variantSelect">
+
+                                    <option value="auto" selected>
+                                        Auto — Adaptive Selector
+                                    </option>
+
+                                    <option value="baseline">
+                                        SmolVLM FP32
+                                    </option>
+
+                                    <option value="quantized">
+                                        SmolVLM INT8
+                                    </option>
+
+                                    <option value="pruned">
+                                        SmolVLM Pruned 30%
+                                    </option>
+
+                                    <option value="optimized">
+                                        SmolVLM INT8 + Pruned
+                                    </option>
+
+                                    <option value="smolvlm2_baseline">
+                                        SmolVLM2 FP32
+                                    </option>
+
+                                    <option value="smolvlm2_quantized">
+                                        SmolVLM2 INT8
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label" for="latencyTarget">
+                                    Maximum model latency (ms, optional)
+                                </label>
+                                <input
+                                    type="number"
+                                    id="latencyTarget"
+                                    min="1"
+                                    step="1"
+                                    placeholder="No limit"
+                                >
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label" for="energyBudget">
+                                    CPU energy budget (J/min, optional)
+                                </label>
+                                <input
+                                    type="number"
+                                    id="energyBudget"
+                                    min="0.01"
+                                    step="1"
+                                    placeholder="Requires Intel RAPL"
+                                >
+                                <div class="upload-help">
+                                    When package-energy readings are available,
+                                    excess budget lowers inference frequency.
+                                    High-value or uncertain events still run.
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label" for="qualityRetention">
+                                    Minimum BLEU-4 retention vs. FP32 (0–1)
+                                </label>
+                                <input
+                                    type="number"
+                                    id="qualityRetention"
+                                    min="0"
+                                    max="1"
+                                    step="0.01"
+                                    value="0.90"
+                                >
+                                <div class="upload-help">
+                                    Auto selection excludes variants below this
+                                    benchmark quality floor. Uncertain, query-
+                                    relevant, or audio-confirmed events request
+                                    a stricter, accuracy-first choice.
+                                </div>
+                            </div>
+
+                            <div class="control-group">
+                                <label class="control-label" for="eventThreshold">
+                                    Video event sensitivity
+                                    (<output id="eventThresholdValue">1.00</output>)
+                                </label>
+                                <input
+                                    type="range"
+                                    id="eventThreshold"
+                                    min="0.65"
+                                    max="1.25"
+                                    step="0.05"
+                                    value="1.00"
+                                >
+                                <div class="upload-help">
+                                    Lower values trigger more captions. Calibrate
+                                    with annotated clips using the offline gate
+                                    calibration tool; live caption feedback may
+                                    adjust the threshold during a session.
+                                </div>
+                            </div>
+
+
+                            <button
+                                class="btn btn-primary simulate-button"
+                                id="runBtn"
+                            >
+                                Run AI Inference
+                            </button>
+
+                            <div
+                                class="loading"
+                                id="loading"
+                            >
+                                <div class="spinner"></div>
+                                <span id="loadingMessage">Running multimodal inference...</span>
+                            </div>
+
+                            <div id="errorBox"></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RESULT -->
+
+                <div
+                    class="card result-card"
+                    id="resultCard"
+                    style="display:none;"
+                >
+
+                    <div class="section-header">
+
+                        <div>
+                            <div class="section-title" style="font-size:18px;">
+                                AI Output
+                            </div>
+
+                            <div class="section-description">
+                                Generated using the selected deployment configuration.
+                            </div>
+                        </div>
+
+                        <span
+                            class="badge badge-green"
+                            id="resultModelBadge"
+                        >
+                            SmolVLM INT8
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        class="result-text"
+                        id="resultText"
+                    >
+                    </div>
+
+                    <div class="video-evidence" id="videoEvidence"></div>
+
+                    <div class="result-stats">
+
+                        <div class="result-stat">
+                            <span>Inference latency</span>
+                            <strong id="resultLatency">--</strong>
+                        </div>
+
+                        <div class="result-stat">
+                            <span>Model load</span>
+                            <strong id="resultCache">--</strong>
+                        </div>
+
+                        <div class="video-metrics" id="videoMetrics"></div>
+
+                        <div class="result-stat">
+                            <span>Model Size</span>
+                            <strong id="resultSize">--</strong>
+                        </div>
+
+                        <div class="result-stat">
+                            <span>RAM Footprint</span>
+                            <strong id="resultFootprint">--</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ADAPTIVE DECISION -->
+
+                <div
+                    class="card decision-card"
+                    id="decisionCard"
+                    style="display:none; margin-top:18px;"
+                >
+
+                    <div class="decision-header">
+
+                        <div>
+
+                            <div class="metric-label">
+                                ADAPTIVE OPTIMIZATION DECISION
+                            </div>
+
+                            <div
+                                class="decision-model"
+                                id="decisionModel"
+                            >
+                                SmolVLM INT8
+                            </div>
+
+                        </div>
+
+                        <span class="badge badge-green">
+                            SELECTED
+                        </span>
+
+                    </div>
+
+
+                    <div class="decision-grid">
+
+                        <div class="decision-item">
+                            <span>Available RAM</span>
+                            <strong id="decisionRam">--</strong>
+                        </div>
+
+                        <div class="decision-item">
+                            <span>Safe RAM Budget</span>
+                            <strong id="decisionBudget">--</strong>
+                        </div>
+
+                        <div class="decision-item">
+                            <span>Input Resolution</span>
+                            <strong id="decisionResolution">--</strong>
+                        </div>
+
+                        <div class="decision-item">
+                            <span>Compression</span>
+                            <strong id="decisionCompression">--</strong>
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        class="why-box"
+                        id="decisionReason"
+                    >
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 MODEL COMPRESSION
+            ====================================================== -->
+
+            <div class="page" id="page-compression">
+
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">Uploaded Model Compressor</div>
+                        <div class="section-description">
+                            Create a portable CPU INT8 bundle from a local,
+                            Transformers-supported multimodal model.
+                        </div>
+                    </div>
+                    <span class="badge badge-blue">LOCAL PROCESSING</span>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="card">
+                        <form id="modelCompressionForm">
+                            <label class="section-title" for="modelBundleInput">
+                                Hugging Face model ZIP
+                            </label>
+                            <p class="section-description">
+                                ZIP must contain one model directory with
+                                <code>config.json</code>, processor files, and
+                                <code>.safetensors</code> weights. Pickle
+                                checkpoints and custom model code are rejected.
+                                Upload limit: 2 GiB.
+                            </p>
+                            <input
+                                id="modelBundleInput"
+                                name="model_bundle"
+                                type="file"
+                                accept=".zip,application/zip"
+                                required
+                                style="margin:12px 0 18px;"
+                            >
+
+                            <div style="margin-bottom:14px;">
+                                <label>
+                                    <input id="enableModelPruning" type="checkbox">
+                                    Apply optional L1 pruning before INT8
+                                </label>
+                            </div>
+                            <label for="modelPruneRatio">
+                                Pruning sparsity:
+                                <strong id="modelPruneRatioValue">10%</strong>
+                            </label>
+                            <input
+                                id="modelPruneRatio"
+                                type="range"
+                                min="0"
+                                max="50"
+                                step="5"
+                                value="10"
+                                disabled
+                                style="display:block;width:100%;margin:12px 0 20px;"
+                            >
+                            <p class="section-description">
+                                Automatic mode quantizes clearly named text-decoder
+                                Linear layers and leaves vision, projector,
+                                embeddings, and output-head layers untouched.
+                                Pruning is opt-in and its quality impact is not
+                                evaluated automatically.
+                            </p>
+                            <button
+                                class="btn btn-primary"
+                                id="startModelCompression"
+                                type="submit"
+                            >
+                                Compress and prepare download
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="card" aria-live="polite">
+                        <div class="section-title">Compression status</div>
+                        <p id="modelCompressionStatus" class="section-description">
+                            Choose a model ZIP to start.
+                        </p>
+                        <div id="modelCompressionResult" style="display:none;">
+                            <div class="monitor-head">
+                                <span>Uploaded archive</span>
+                                <strong id="compressionInputSize">--</strong>
+                            </div>
+                            <div class="monitor-head">
+                                <span>Compressed bundle</span>
+                                <strong id="compressionOutputSize">--</strong>
+                            </div>
+                            <div class="monitor-head">
+                                <span>Archive size change</span>
+                                <strong id="compressionReduction">--</strong>
+                            </div>
+                            <div class="monitor-head">
+                                <span>Quantized text layers</span>
+                                <strong id="compressionLayerCount">--</strong>
+                            </div>
+                            <div class="monitor-head">
+                                <span>Final selected-weight sparsity</span>
+                                <strong id="compressionSparsity">--</strong>
+                            </div>
+                            <p class="section-description">
+                                Task quality was not measured. Validate the
+                                downloaded model on representative data before
+                                deployment.
+                            </p>
+                            <a class="btn btn-primary" id="compressedModelDownload">
+                                Download compressed model bundle
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 COMPARISON
+            ====================================================== -->
+
+            <div class="page" id="page-comparison">
+
+                <div class="section-header">
+
+                    <div>
+
+                        <div class="section-title">
+                            Model Benchmark Comparison
+                        </div>
+
+                        <div class="section-description">
+                            Controlled benchmark results for the four tested
+                            model configurations.
+                        </div>
+
+                    </div>
+
+                    <span class="badge badge-purple">
+                        BENCHMARK DATA
+                    </span>
+
+                </div>
+
+
+                <div class="card">
+
+                    <div class="table-wrap">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>Model</th>
+                                    <th>Size</th>
+                                    <th>RAM Footprint</th>
+                                    <th>Mean Latency</th>
+                                    <th>P95 Latency</th>
+                                    <th>BLEU-4</th>
+                                    <th>Compression</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="comparisonBody">
+
+                                <tr>
+                                    <td colspan="7" style="text-align:center;">
+                                        Loading benchmark results...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+
+                    <div class="benchmark-note">
+
+                        <strong>Benchmark note:</strong>
+                        Results are generated by the project's Python
+                        benchmarking pipeline and stored as JSON files
+                        in the <code>results</code> directory. BLEU-4 is
+                        used as a caption-quality evaluation metric, not
+                        as universal AI accuracy.
+
+                    </div>
+
+                </div>
+
+
+                <div class="grid grid-3" style="margin-top:18px;">
+
+                    <div class="card">
+
+                        <div class="metric-label">
+                            BEST SERIALIZED SIZE
+                        </div>
+
+                        <div class="metric-value" id="bestModelSize">--</div>
+
+                        <div class="metric-meta" id="bestModelSizeName">
+                            From available benchmark profiles
+                        </div>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="metric-label">
+                            LOWEST MEAN LATENCY
+                        </div>
+
+                        <div class="metric-value" id="lowestModelLatency">--</div>
+
+                        <div class="metric-meta" id="lowestModelLatencyName">
+                            From available benchmark profiles
+                        </div>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="metric-label">
+                            HIGHEST BLEU-4
+                        </div>
+
+                        <div class="metric-value" id="highestModelBleu">--</div>
+
+                        <div class="metric-meta" id="highestModelBleuName">
+                            From available benchmark profiles
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 REVIEW PACK
+            ====================================================== -->
+
+            <div class="page" id="page-review">
+
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">
+                            Evidence-Based Review Pack
+                        </div>
+                        <div class="section-description">
+                            Export the benchmark evidence currently available
+                            on this server, with reproducible calculations and
+                            explicit boundaries between recorded, simulated,
+                            and unavailable measurements.
+                        </div>
+                    </div>
+                    <span class="badge badge-purple">LOCAL EVIDENCE</span>
+                </div>
+
+                <div class="card">
+                    <div class="metric-label">BENCHMARK PROFILE COVERAGE</div>
+                    <div class="metric-value" id="reviewCoverage">Loading...</div>
+                    <div class="metric-meta" id="reviewSnapshot">
+                        Checking local result files and runtime information.
+                    </div>
+                    <div id="reviewError" class="upload-help" role="status"
+                         aria-live="polite" style="margin-top:12px;"></div>
+                    <div class="button-row" style="justify-content:flex-start;">
+                        <a class="btn btn-primary" href="/api/review-report?format=markdown">
+                            Download Markdown report
+                        </a>
+                        <a class="btn" href="/api/review-report?format=json">
+                            Download JSON evidence
+                        </a>
+                    </div>
+                </div>
+
+                <div class="grid grid-3" style="margin-top:18px;">
+                    <div class="card">
+                        <div class="metric-label">SOURCE DATA</div>
+                        <div class="metric-meta">
+                            Values are read from local <code>results/*.json</code>
+                            files. Missing variants are shown as unavailable;
+                            no benchmark is run during export.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="metric-label">COMPARISON RULE</div>
+                        <div class="metric-meta">
+                            Size reduction, latency improvement, and BLEU-4
+                            retention are calculated against the recorded FP32
+                            baseline only when both values exist.
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="metric-label">HONEST LIMITATIONS</div>
+                        <div class="metric-meta">
+                            The report calls out unknown benchmark dates,
+                            hardware-simulation limits, and the difference
+                            between PyTorch INT8 and Pi GGUF deployment.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 SIMULATION
+            ====================================================== -->
+
+            <div class="page" id="page-simulation">
+
+                <div class="section-header">
+
+                    <div>
+
+                        <div class="section-title">
+                            Resource-Constrained Device Simulation
+                        </div>
+
+                        <div class="section-description">
+                            Simulate different hardware resource conditions
+                            and observe how the adaptive model selector responds.
+                            No physical hardware is required for this test.
+                        </div>
+
+                    </div>
+
+                    <span class="badge badge-yellow">
+                        EDGE SIMULATOR
+                    </span>
+
+                </div>
+
+
+                <div class="simulation-layout">
+
+                    <!-- FORM -->
+
+                    <div class="card">
+
+                        <div class="section-title" style="font-size:18px;">
+                            Device Configuration
+                        </div>
+
+                        <div class="section-description">
+                            Enter the resources available to the simulated device.
+                        </div>
+
+
+                        <div class="simulation-form" style="margin-top:20px;">
+
+                            <div>
+
+                                <label class="control-label">
+                                    Available RAM (MB)
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="simRam"
+                                    value="4096"
+                                    min="256"
+                                    step="256"
+                                >
+
+                            </div>
+
+
+                            <div>
+
+                                <label class="control-label">
+                                    CPU Cores
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="simCpu"
+                                    value="8"
+                                    min="1"
+                                    max="64"
+                                >
+
+                            </div>
+
+
+                            <div class="full">
+
+                                <label class="control-label">
+                                    Optimization Priority
+                                </label>
+
+                                <select id="simPriority">
+
+                                    <option value="auto">
+                                        Auto
+                                    </option>
+
+                                    <option value="fast">
+                                        Fast
+                                    </option>
+
+                                    <option value="balanced" selected>
+                                        Balanced
+                                    </option>
+
+                                    <option value="accuracy">
+                                        Accuracy
+                                    </option>
+
+                                    <option value="memory">
+                                        Memory
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="full">
+
+                                <button
+                                    class="btn btn-primary simulate-button"
+                                    id="simulateBtn"
+                                >
+                                    Simulate Device
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- RESULT -->
+
+                    <div class="card" id="simulationResult">
+
+                        <div class="simulation-empty">
+
+                            <div>
+
+                                <div class="simulation-icon">
+                                    ◉
+                                </div>
+
+                                <strong>
+                                    Adaptive model decision
+                                </strong>
+
+                                <p style="margin-top:7px;">
+                                    Enter simulated device resources and
+                                    run the selector.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 MONITORING
+            ====================================================== -->
+
+            <div class="page" id="page-monitoring">
+
+                <div class="section-header">
+
+                    <div>
+
+                        <div class="section-title">
+                            Device Monitoring
+                        </div>
+
+                        <div class="section-description">
+                            Live system resource information collected by
+                            the application.
+                        </div>
+
+                    </div>
+
+                    <span class="badge badge-green">
+                        LIVE
+                    </span>
+
+                </div>
+
+
+                <div class="monitor-grid">
+
+                    <div class="card">
+
+                        <div class="section-title" style="font-size:18px;">
+                            Resource Utilization
+                        </div>
+
+
+                        <div style="margin-top:22px;">
+
+                            <div class="monitor-item">
+
+                                <div class="monitor-head">
+                                    <span>CPU Usage</span>
+                                    <strong id="monitorCpu">--</strong>
+                                </div>
+
+                                <div class="progress">
+                                    <div
+                                        class="progress-fill"
+                                        id="cpuBar"
+                                        style="width:0%;">
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                            <div class="monitor-item">
+
+                                <div class="monitor-head">
+                                    <span>RAM Usage</span>
+                                    <strong id="monitorRam">--</strong>
+                                </div>
+
+                                <div class="progress">
+                                    <div
+                                        class="progress-fill"
+                                        id="ramBar"
+                                        style="width:0%;">
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="card">
+
+                        <div class="section-title" style="font-size:18px;">
+                            System Information
+                        </div>
+
+
+                        <div
+                            class="system-info"
+                            style="margin-top:20px;"
+                        >
+
+                            <div class="info-box">
+                                <span>Total RAM</span>
+                                <strong id="totalRam">--</strong>
+                            </div>
+
+                            <div class="info-box">
+                                <span>Available RAM</span>
+                                <strong id="availableRam">--</strong>
+                            </div>
+
+                            <div class="info-box">
+                                <span>Process RAM</span>
+                                <strong id="processRam">--</strong>
+                            </div>
+
+                            <div class="info-box">
+                                <span>CPU Cores</span>
+                                <strong id="cpuCores">--</strong>
+                            </div>
+
+                            <div class="info-box">
+                                <span>Temperature</span>
+                                <strong id="temperature">--</strong>
+                            </div>
+
+                            <div class="info-box">
+                                <span>Last Inference</span>
+                                <strong id="monitorLatency">--</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card" style="margin-top:18px;">
+
+                    <div class="section-title" style="font-size:18px;">
+                        Monitoring Architecture
+                    </div>
+
+                    <div class="architecture">
+
+                        <div class="arch-box">
+                            <strong>psutil</strong>
+                            <span>System metrics</span>
+                        </div>
+
+                        <div class="arrow">→</div>
+
+                        <div class="arch-box">
+                            <strong>Resource Monitor</strong>
+                            <span>RAM / CPU</span>
+                        </div>
+
+                        <div class="arrow">→</div>
+
+                        <div class="arch-box">
+                            <strong>Selector</strong>
+                            <span>Model decision</span>
+                        </div>
+
+                        <div class="arrow">→</div>
+
+                        <div class="arch-box">
+                            <strong>Dashboard</strong>
+                            <span>Visualization</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- ============================================================
+     CAMERA MODAL
+============================================================= -->
+
+<div class="modal" id="cameraModal">
+
+    <div class="modal-card">
+
+        <div class="section-header">
+
+            <div>
+                <div class="section-title" style="font-size:18px;">
+                    Camera Capture
+                </div>
+
+                <div class="section-description">
+                    Capture a still image or run event-driven live inference.
+                </div>
+            </div>
+
+            <button
+                class="btn"
+                id="closeCamera"
+            >
+                Close
+            </button>
+
+        </div>
+
+        <video
+            id="cameraVideo"
+            autoplay
+            playsinline
+        ></video>
+
+        <div class="button-row">
+
+            <button
+                class="btn btn-primary"
+                id="captureBtn"
+            >
+                Capture Image
+            </button>
+
+            <button
+                class="btn"
+                id="cameraLiveBtn"
+            >
+                Start Live Inference
+            </button>
+
+        </div>
+        <div class="upload-help" id="cameraStatus" aria-live="polite"></div>
+        <div
+            class="camera-live-output"
+            id="cameraLiveOutput"
+            hidden
+        ></div>
+
+        <canvas
+            id="cameraCanvas"
+            style="display:none;"
+        ></canvas>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* =========================================================
+       GLOBAL STATE
+    ========================================================== */
+
+    let selectedFile = null;
+    let cameraStream = null;
+    let cameraInferenceActive = false;
+    let cameraLoopPromise = null;
+    let previewObjectUrl = null;
+
+
+    /* =========================================================
+       NAVIGATION
+    ========================================================== */
+
+    const navItems = document.querySelectorAll(".nav-item");
+
+    const pageTitles = {
+        dashboard: [
+            "Edge AI Dashboard",
+            "Adaptive multimodal inference for resource-constrained devices"
+        ],
+
+        workspace: [
+            "AI Workspace",
+            "Run multimodal inference using the adaptive model pipeline"
+        ],
+
+        compression: [
+            "Uploaded Model Compressor",
+            "Create a portable INT8 bundle from a local multimodal model"
+        ],
+
+        comparison: [
+            "Model Benchmark Comparison",
+            "Evaluate compression, latency and caption quality"
+        ],
+
+        review: [
+            "Evidence-Based Review Pack",
+            "Export local benchmark evidence with transparent provenance"
+        ],
+
+        simulation: [
+            "Resource-Constrained Simulation",
+            "Evaluate model selection under different hardware constraints"
+        ],
+
+        monitoring: [
+            "Device Monitoring",
+            "Live CPU, RAM and inference resource information"
+        ]
+    };
+
+
+    navItems.forEach(item => {
+
+        item.addEventListener("click", () => {
+
+            const page = item.dataset.page;
+
+            navItems.forEach(n => n.classList.remove("active"));
+
+            item.classList.add("active");
+
+            document.querySelectorAll(".page").forEach(p => {
+                p.classList.remove("active");
+            });
+
+            document
+                .getElementById("page-" + page)
+                .classList.add("active");
+
+            document.getElementById("topTitle").textContent =
+                pageTitles[page][0];
+
+            document.getElementById("topSubtitle").textContent =
+                pageTitles[page][1];
+
+            if (page === "comparison") {
+                loadComparison();
+            }
+
+            if (page === "review") {
+                loadReviewStatus();
+            }
+
+            if (page === "monitoring" || page === "dashboard") {
+                loadSystemStats();
+            }
+
+        });
+
+    });
+
+
+    /* =========================================================
+       IMAGE UPLOAD
+    ========================================================== */
+
+    const imageInput =
+        document.getElementById("imageInput");
+
+    const preview =
+        document.getElementById("preview");
+
+    const videoPreview =
+        document.getElementById("videoPreview");
+
+    const uploadContent =
+        document.getElementById("uploadContent");
+
+
+    imageInput.addEventListener("change", function() {
+
+        if (!this.files || !this.files.length) {
+            return;
+        }
+
+        selectedFile = this.files[0];
+
+        showImagePreview(selectedFile);
+
+    });
+
+
+    function showImagePreview(file) {
+
+        if (previewObjectUrl) {
+            URL.revokeObjectURL(previewObjectUrl);
+        }
+        previewObjectUrl = URL.createObjectURL(file);
+
+        if (file.type.startsWith("video/")) {
+            preview.style.display = "none";
+            videoPreview.src = previewObjectUrl;
+            videoPreview.style.display = "block";
+        } else {
+            videoPreview.pause();
+            videoPreview.removeAttribute("src");
+            videoPreview.style.display = "none";
+            preview.src = previewObjectUrl;
+            preview.style.display = "block";
+        }
+
+        uploadContent.style.display = "none";
+
+    }
+
+
+    /* =========================================================
+       TASK SWITCH
+    ========================================================== */
+
+    const taskSelect =
+        document.getElementById("taskSelect");
+
+    const questionBox =
+        document.getElementById("questionBox");
+
+
+    taskSelect.addEventListener("change", () => {
+
+        if (taskSelect.value === "vqa") {
+            questionBox.style.display = "block";
+        } else {
+            questionBox.style.display = "none";
+        }
+
+    });
+
+
+    /* =========================================================
+       CAMERA
+    ========================================================== */
+
+    const cameraModal =
+        document.getElementById("cameraModal");
+
+    const cameraVideo =
+        document.getElementById("cameraVideo");
+
+    const cameraBtn =
+        document.getElementById("cameraBtn");
+
+    const closeCamera =
+        document.getElementById("closeCamera");
+
+    const captureBtn =
+        document.getElementById("captureBtn");
+
+    const cameraLiveBtn =
+        document.getElementById("cameraLiveBtn");
+
+    const cameraStatus =
+        document.getElementById("cameraStatus");
+
+    const cameraCanvas =
+        document.getElementById("cameraCanvas");
+
+    const cameraLiveOutput =
+        document.getElementById("cameraLiveOutput");
+
+    function waitForCameraReady(timeoutMs = 10000) {
+        if (cameraVideo.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+            cameraVideo.videoWidth > 0 && cameraVideo.videoHeight > 0) {
+            return Promise.resolve();
+        }
+        return new Promise((resolve, reject) => {
+            let timer;
+            const cleanup = () => {
+                clearTimeout(timer);
+                cameraVideo.removeEventListener("loadeddata", checkReady);
+                cameraVideo.removeEventListener("canplay", checkReady);
+                cameraVideo.removeEventListener("resize", checkReady);
+                cameraVideo.removeEventListener("error", handleError);
+            };
+            const checkReady = () => {
+                if (cameraVideo.readyState >=
+                    HTMLMediaElement.HAVE_CURRENT_DATA &&
+                    cameraVideo.videoWidth > 0 &&
+                    cameraVideo.videoHeight > 0) {
+                    cleanup();
+                    resolve();
+                }
+            };
+            const handleError = () => {
+                cleanup();
+                reject(new Error("The browser could not start the camera video."));
+            };
+            cameraVideo.addEventListener("loadeddata", checkReady);
+            cameraVideo.addEventListener("canplay", checkReady);
+            cameraVideo.addEventListener("resize", checkReady);
+            cameraVideo.addEventListener("error", handleError);
+            timer = setTimeout(() => {
+                cleanup();
+                reject(new Error(
+                    "Camera is not producing video yet. Check browser permission, " +
+                    "close other apps using the camera, and try again."
+                ));
+            }, timeoutMs);
+            checkReady();
+        });
+    }
+
+    cameraBtn.addEventListener("click", async () => {
+
+        try {
+
+            cameraBtn.disabled = true;
+            cameraStatus.textContent = "Requesting camera access...";
+            const videoConstraints = {
+                facingMode: "user",
+                width: {ideal: 640},
+                height: {ideal: 480}
+            };
+            try {
+                cameraStream =
+                    await navigator.mediaDevices.getUserMedia({
+                        audio: true,
+                        video: videoConstraints
+                    });
+            } catch (mediaError) {
+                cameraStream =
+                    await navigator.mediaDevices.getUserMedia({
+                        audio: false,
+                        video: videoConstraints
+                    });
+            }
+
+            cameraVideo.srcObject = cameraStream;
+            cameraModal.classList.add("show");
+            await cameraVideo.play();
+            cameraStatus.textContent = "Waiting for the first camera frame...";
+            await waitForCameraReady();
+            cameraStatus.textContent =
+                `Camera ready (${cameraVideo.videoWidth} × ${cameraVideo.videoHeight}).`;
+
+        } catch (error) {
+
+            cameraStatus.textContent = error.message;
+            errorBox.innerHTML =
+                `<div class="error">${escapeHtml(error.message)} ` +
+                "Camera access requires browser permission and HTTPS or localhost.</div>";
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            cameraVideo.srcObject = null;
+
+        } finally {
+            cameraBtn.disabled = false;
+        }
+
+    });
+
+
+    closeCamera.addEventListener("click", closeCameraModal);
+
+
+    async function closeCameraModal() {
+
+        cameraInferenceActive = false;
+        if (cameraLoopPromise) {
+            await cameraLoopPromise;
+        }
+
+        cameraModal.classList.remove("show");
+        cameraLiveOutput.hidden = true;
+        cameraLiveOutput.textContent = "";
+
+        if (cameraStream) {
+
+            cameraStream
+                .getTracks()
+                .forEach(track => track.stop());
+
+            cameraStream = null;
+
+        }
+
+    }
+
+
+    captureBtn.addEventListener("click", () => {
+
+        if (!cameraVideo.videoWidth) {
+            return;
+        }
+
+        cameraCanvas.width =
+            cameraVideo.videoWidth;
+
+        cameraCanvas.height =
+            cameraVideo.videoHeight;
+
+        const ctx =
+            cameraCanvas.getContext("2d");
+
+        ctx.drawImage(
+            cameraVideo,
+            0,
+            0,
+            cameraCanvas.width,
+            cameraCanvas.height
+        );
+
+        cameraCanvas.toBlob(
+            blob => {
+
+                selectedFile =
+                    new File(
+                        [blob],
+                        "camera_capture.jpg",
+                        {
+                            type: "image/jpeg"
+                        }
+                    );
+
+                showImagePreview(selectedFile);
+
+                closeCameraModal();
+
+            },
+            "image/jpeg",
+            0.92
+        );
+
+    });
+
+    cameraLiveBtn.addEventListener("click", async () => {
+        if (cameraInferenceActive) {
+            cameraInferenceActive = false;
+            cameraStatus.textContent = "Stopping after the current frame...";
+            await cameraLoopPromise;
+            return;
+        }
+        await runLiveCameraInference();
+    });
+
+
+    function videoSettings() {
+        const variant =
+            document.getElementById("variantSelect").value;
+        const latencyValue =
+            document.getElementById("latencyTarget").value;
+        return {
+            variant: variant === "auto" ? "quantized" : variant,
+            adaptive: variant === "auto",
+            priority: document.getElementById("prioritySelect").value,
+            task: taskSelect.value,
+            question: document.getElementById("questionInput").value,
+            max_latency_ms: latencyValue ? Number(latencyValue) : null,
+            energy_budget_j_per_min: document.getElementById("energyBudget").value
+                ? Number(document.getElementById("energyBudget").value)
+                : null,
+            min_quality_retention: Number(
+                document.getElementById("qualityRetention").value
+            ),
+            initial_event_threshold: Number(
+                document.getElementById("eventThreshold").value
+            )
+        };
+    }
+
+    document.getElementById("eventThreshold").addEventListener(
+        "input",
+        event => {
+            document.getElementById("eventThresholdValue").value =
+                Number(event.target.value).toFixed(2);
+        }
+    );
+
+    async function createVideoAudioLookup(file, durationSeconds) {
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass || file.size > 24 * 1024 * 1024 ||
+            durationSeconds > 120) {
+            return {
+                available: false,
+                sample: () => null,
+                close: async () => {}
+            };
+        }
+
+        const context = new AudioContextClass();
+        try {
+            const audioBuffer = await context.decodeAudioData(
+                await file.arrayBuffer()
+            );
+            const sample = timestamp => {
+                const sampleRate = audioBuffer.sampleRate;
+                const start = Math.max(
+                    0,
+                    Math.floor((timestamp - 0.1) * sampleRate)
+                );
+                const end = Math.min(
+                    audioBuffer.length,
+                    Math.ceil((timestamp + 0.1) * sampleRate)
+                );
+                if (end <= start) return null;
+                const stride = Math.max(1, Math.floor((end - start) / 2048));
+                let sumSquares = 0;
+                let count = 0;
+                for (let channel = 0;
+                    channel < audioBuffer.numberOfChannels;
+                    channel++) {
+                    const samples = audioBuffer.getChannelData(channel);
+                    for (let index = start; index < end; index += stride) {
+                        sumSquares += samples[index] * samples[index];
+                        count++;
+                    }
+                }
+                return count ? Math.sqrt(sumSquares / count) : null;
+            };
+            return {
+                available: true,
+                sample,
+                close: async () => context.close()
+            };
+        } catch (error) {
+            console.warn("Video audio analysis is unavailable:", error);
+            await context.close();
+            return {
+                available: false,
+                sample: () => null,
+                close: async () => {}
+            };
+        }
+    }
+
+    function createMicrophoneMeter(stream) {
+        const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+        const audioTracks = stream?.getAudioTracks?.() || [];
+        if (!AudioContextClass || !audioTracks.length) {
+            return {
+                available: false,
+                sample: () => null,
+                close: async () => {}
+            };
+        }
+        const context = new AudioContextClass();
+        context.resume().catch(() => {});
+        const source = context.createMediaStreamSource(stream);
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 2048;
+        source.connect(analyser);
+        const samples = new Float32Array(analyser.fftSize);
+        return {
+            available: true,
+            sample: () => {
+                if (context.state === "suspended") {
+                    context.resume().catch(() => {});
+                }
+                analyser.getFloatTimeDomainData(samples);
+                let sumSquares = 0;
+                for (const sample of samples) {
+                    sumSquares += sample * sample;
+                }
+                return Math.sqrt(sumSquares / samples.length);
+            },
+            close: async () => {
+                source.disconnect();
+                analyser.disconnect();
+                await context.close();
+            }
+        };
+    }
+
+
+    async function beginVideoSession(options = {}) {
+        const response = await fetch("/api/video/start", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({...videoSettings(), ...options})
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error || "Could not start video processing.");
+        }
+        return data;
+    }
+
+
+    async function submitVideoFrame(
+        sessionId, blob, timestampSeconds, audioRms = null
+    ) {
+        const body = new FormData();
+        body.append("session_id", sessionId);
+        if (timestampSeconds !== null && timestampSeconds !== undefined) {
+            body.append("timestamp_seconds", String(timestampSeconds));
+        }
+        if (audioRms !== null && Number.isFinite(audioRms)) {
+            body.append("audio_rms", String(audioRms));
+        }
+        body.append("image", blob, "frame.jpg");
+        const response = await fetch("/api/video/frame", {
+            method: "POST",
+            body
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error || "Video frame processing failed.");
+        }
+        return data;
+    }
+
+
+    async function finishVideoSession(sessionId) {
+        const response = await fetch("/api/video/stop", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({session_id: sessionId})
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.error || "Could not finish video evaluation.");
+        }
+        return data.metrics;
+    }
+
+
+    function frameBlob(video, canvas) {
+        const scale = Math.min(1, 960 / video.videoWidth);
+        canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+        canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+        canvas.getContext("2d").drawImage(
+            video, 0, 0, canvas.width, canvas.height
+        );
+        return new Promise((resolve, reject) => {
+            canvas.toBlob(blob => {
+                if (blob) resolve(blob);
+                else reject(new Error("Could not encode the sampled video frame."));
+            }, "image/jpeg", 0.82);
+        });
+    }
+
+
+    function seekVideo(video, timeSeconds) {
+        return new Promise((resolve, reject) => {
+            if (Math.abs(video.currentTime - timeSeconds) < 0.001 &&
+                !video.seeking) {
+                resolve();
+                return;
+            }
+            const onSeeked = () => {
+                video.removeEventListener("error", onError);
+                resolve();
+            };
+            const onError = () => {
+                video.removeEventListener("seeked", onSeeked);
+                reject(new Error("Could not decode the selected video."));
+            };
+            video.addEventListener("seeked", onSeeked, {once: true});
+            video.addEventListener("error", onError, {once: true});
+            video.currentTime = timeSeconds;
+        });
+    }
+
+
+    function displayVideoSummary(outputs, metrics) {
+        const finalOutputs = outputs.length ? outputs : (metrics.outputs || []);
+        const outputText = formatVideoOutputs(finalOutputs) ||
+            "No VLM descriptions were produced.";
+        displayPrediction({
+            output: outputText,
+            latency_ms: metrics.mean_inference_latency_ms,
+            model_display: metrics.selected_model_display ||
+                "Event-driven video inference",
+            size_mb: metrics.model_size_mb,
+            footprint_mb: metrics.model_footprint_mb
+        });
+        renderVideoEvidence(finalOutputs);
+
+        const energy = metrics.measured_vlm_cpu_package_energy_j == null
+            ? "Unavailable"
+            : `${metrics.measured_vlm_cpu_package_energy_j} J measured`;
+        const baselineEnergy =
+            metrics.estimated_frame_by_frame_vlm_energy_j == null
+                ? "Unavailable"
+                : `${metrics.estimated_frame_by_frame_vlm_energy_j} J estimated`;
+        const container = document.getElementById("videoMetrics");
+        container.innerHTML = [
+            `<strong>Video evaluation</strong>`,
+            `Sampled frames: ${metrics.sampled_frames}`,
+            `VLM calls: ${metrics.vlm_invocations} (${metrics.invocation_reduction_pct}% fewer than frame-by-frame at the same 2 fps sample cadence)`,
+            `VLM inference frequency: ${metrics.inference_frequency_hz} calls/s`,
+            `Model variant: ${escapeHtml(metrics.selected_model_display || metrics.selected_model || "Unavailable")}`,
+            `Minimum BLEU-4 retention: ${metrics.min_quality_retention ?? "--"} (FP32 family baseline)`,
+            `Mean VLM latency: ${metrics.mean_inference_latency_ms ?? "--"} ms; p95: ${metrics.p95_inference_latency_ms ?? "--"} ms`,
+            `Mean frame-gate API time: ${metrics.mean_frame_cycle_ms ?? "--"} ms`,
+            `Estimated frame-by-frame VLM latency: ${metrics.estimated_frame_by_frame_vlm_latency_ms ?? "--"} ms`,
+            `Estimated VLM latency saved: ${metrics.estimated_vlm_latency_saved_ms ?? "--"} ms`,
+            `Mean CPU: ${metrics.mean_cpu_percent ?? "--"}%; mean process RAM: ${metrics.mean_process_ram_mb ?? "--"} MB`,
+            `Recovered skipped frames: ${metrics.recovered_frames ?? 0}; pending recovery buffer: ${metrics.buffered_frames_pending_recovery ?? 0}`,
+            `Audio-visual verified events: ${metrics.audio_visual_events_verified ?? 0}; audio source: ${escapeHtml(metrics.audio_measurement_source || "unavailable")}`,
+            `Query-relevant frames: ${metrics.query_relevant_frames ?? 0}; mean query relevance: ${metrics.mean_query_relevance ?? "--"}`,
+            `Missed-event rate: ${metrics.missed_event_rate == null ? "Requires annotated ground truth (see benchmark)" : `${metrics.missed_event_rate}%`}`,
+            `VLM compute energy: ${escapeHtml(energy)}; frame-by-frame comparison: ${escapeHtml(baselineEnergy)}`,
+            `Estimated VLM energy saved: ${metrics.estimated_vlm_energy_saved_j ?? "Unavailable"} J`,
+            `Energy budget: ${metrics.energy_budget_j_per_min ?? "Not set"} J/min; rolling debt: ${metrics.energy_debt_j ?? "--"} J`,
+            `Energy controller: ${metrics.energy_controller_active ? "Active" : (metrics.energy_budget_j_per_min ? "Inactive: reliable meter unavailable" : "Not configured")}`,
+            `Event threshold: started at ${metrics.initial_event_threshold ?? "--"}, currently ${metrics.learned_event_threshold ?? "--"} (${metrics.threshold_updates ?? 0} caption-feedback updates)`,
+            `Mean event value: ${metrics.mean_event_value ?? "--"}; estimated information benefit: ${metrics.mean_expected_information_benefit ?? "--"}`,
+            `Estimated inference cost: ${metrics.estimated_inference_latency_cost_ms ?? "--"} ms; ${metrics.estimated_inference_energy_cost_j ?? "Unavailable"} J`,
+            `Detailed inferences: ${metrics.detailed_inferences ?? 0}`,
+            `Energy source: ${escapeHtml(metrics.energy_measurement)}`
+        ].map(line => `<div>${line}</div>`).join("");
+        container.style.display = "block";
+    }
+
+    function formatVideoOutputs(outputs) {
+        return outputs.map(item => {
+            const time = item.timestamp_seconds == null
+                ? ""
+                : `[${Number(item.timestamp_seconds).toFixed(1)}s] `;
+            return `${time}${item.answer}`;
+        }).join("\n\n");
+    }
+
+    function renderVideoEvidence(outputs) {
+        const container = document.getElementById("videoEvidence");
+        container.replaceChildren();
+        outputs.forEach(item => {
+            if (!item.keyframe_data_url) return;
+            const card = document.createElement("div");
+            card.className = "video-evidence-card";
+            const image = document.createElement("img");
+            image.src = item.keyframe_data_url;
+            image.alt = `Keyframe evidence at ${item.timestamp_seconds ?? "unknown"} seconds`;
+            const caption = document.createElement("div");
+            caption.className = "video-evidence-caption";
+            const timestamp = item.timestamp_seconds == null
+                ? "Timestamp unavailable"
+                : `${Number(item.timestamp_seconds).toFixed(2)}s`;
+            const labels = [
+                timestamp,
+                item.recovered ? "Recovered skipped frame" : "Inferred keyframe",
+                item.reason || "event",
+                item.audio_visual_verified ? "Audio-visual corroborated" : "Visual evidence"
+            ];
+            caption.textContent = `${labels.join(" · ")} — ${item.answer || ""}`;
+            card.append(image, caption);
+            container.append(card);
+        });
+    }
+
+
+    function showVideoProgress(outputs, frameNumber, frameCount) {
+        const resultCard = document.getElementById("resultCard");
+        resultCard.style.display = "block";
+        document.getElementById("videoMetrics").style.display = "none";
+        document.getElementById("resultText").textContent =
+            formatVideoOutputs(outputs) ||
+            "Scanning for the most eventful frame. One VLM caption will be generated after the scan.";
+        renderVideoEvidence(outputs);
+        document.getElementById("resultModelBadge").textContent =
+            "Event-driven video inference";
+        loadingMessage.textContent =
+            `Scanning sampled frame ${frameNumber} of ${frameCount}; ` +
+            "one caption will be generated after the scan.";
+    }
+
+
+    async function processUploadedVideo(file) {
+        let sessionId = null;
+        let sessionFinished = false;
+        let audioLookup = null;
+        const outputs = [];
+        const decoder = document.createElement("video");
+        decoder.muted = true;
+        decoder.preload = "auto";
+        decoder.src = URL.createObjectURL(file);
+        const canvas = document.createElement("canvas");
+        try {
+            await new Promise((resolve, reject) => {
+                decoder.addEventListener("loadedmetadata", resolve, {once: true});
+                decoder.addEventListener(
+                    "error",
+                    () => reject(new Error("Could not open the selected video.")),
+                    {once: true}
+                );
+            });
+            if (decoder.readyState < 2) {
+                await new Promise((resolve, reject) => {
+                    decoder.addEventListener("loadeddata", resolve, {once: true});
+                    decoder.addEventListener(
+                        "error",
+                        () => reject(new Error("Could not decode the selected video.")),
+                        {once: true}
+                    );
+                });
+            }
+            if (!Number.isFinite(decoder.duration) || decoder.duration <= 0) {
+                throw new Error("The selected video has no readable duration.");
+            }
+            audioLookup = await createVideoAudioLookup(file, decoder.duration);
+            const session = await beginVideoSession({
+                single_result: true,
+                audio_source: audioLookup.available
+                    ? "browser decoded file audio"
+                    : "unavailable"
+            });
+            sessionId = session.session_id;
+            const interval = session.sample_interval_ms / 1000;
+            const timestamps = [];
+            for (let time = 0; time < decoder.duration; time += interval) {
+                timestamps.push(time);
+            }
+            const finalFrame = Math.max(0, decoder.duration - 0.001);
+            if (!timestamps.length ||
+                finalFrame - timestamps[timestamps.length - 1] > interval * 0.5) {
+                timestamps.push(finalFrame);
+            }
+            showVideoProgress(outputs, 0, timestamps.length);
+            for (let index = 0; index < timestamps.length; index++) {
+                loadingMessage.textContent =
+                    `Analyzing sampled frame ${index + 1} of ${timestamps.length}; ` +
+                    `${outputs.length} VLM result(s) received so far.`;
+                await seekVideo(decoder, timestamps[index]);
+                const result = await submitVideoFrame(
+                    sessionId,
+                    await frameBlob(decoder, canvas),
+                    timestamps[index],
+                    audioLookup.sample(timestamps[index])
+                );
+                if (result.should_infer) {
+                    outputs.push(result);
+                    showVideoProgress(outputs, index + 1, timestamps.length);
+                }
+            }
+            loadingMessage.textContent =
+                "Selected the most eventful frame; generating one caption...";
+            const metrics = await finishVideoSession(sessionId);
+            sessionFinished = true;
+            displayVideoSummary(outputs, metrics);
+            loadSystemStats();
+        } finally {
+            if (audioLookup) await audioLookup.close();
+            URL.revokeObjectURL(decoder.src);
+            if (sessionId && !sessionFinished) {
+                try {
+                    await finishVideoSession(sessionId);
+                } catch (error) {
+                    console.warn("Could not close the interrupted video session:", error);
+                }
+            }
+        }
+    }
+
+
+    function describeCameraGate(result) {
+        const eventValue = Number(result.event_value || 0).toFixed(2);
+        const motionValue = Number(result.motion_value || 0).toFixed(2);
+        const threshold = Number(result.effective_threshold || 0).toFixed(2);
+        const sampled = result.sampled_frames ?? "--";
+        if (result.should_infer) {
+            const detail = result.uncertain_event ? " (detailed analysis)" : "";
+            return `Event ${result.reason}${detail}. ` +
+                `VLM call ${result.vlm_invocations ?? 1}. ` +
+                `Change ${eventValue}, motion ${motionValue}, threshold ${threshold}.`;
+        }
+        if (result.reason === "energy_budget") {
+            return `Energy budget exceeded by ${result.energy_debt_j} J; ` +
+                `low-value event deferred. Change ${eventValue}.`;
+        }
+        return `No VLM call (${result.reason}). ` +
+            `Change ${eventValue}, motion ${motionValue}, threshold ${threshold}. ` +
+            `Sampled frame ${sampled}.`;
+    }
+
+
+    function showLiveCameraOutputs(outputs, result) {
+        cameraLiveOutput.hidden = false;
+        cameraLiveOutput.textContent = formatVideoOutputs(outputs);
+        displayPrediction({
+            output: formatVideoOutputs(outputs),
+            latency_ms: result.latency_ms,
+            model_display: result.model_display || "Event-driven live inference",
+            size_mb: result.size_mb || result.model_size_mb
+        });
+        renderVideoEvidence(outputs);
+        if (result.model_display) {
+            document.getElementById("resultModelBadge").textContent =
+                result.model_display;
+        }
+    }
+
+
+    async function runLiveCameraInference() {
+        if (!cameraStream) {
+            cameraStatus.textContent =
+                "Open the camera and wait until the preview says Camera ready.";
+            return;
+        }
+        let sessionId = null;
+        let sessionFinished = false;
+        let audioMeter = null;
+        const outputs = [];
+        const canvas = document.createElement("canvas");
+        const pendingSamples = [];
+        cameraInferenceActive = true;
+        cameraLiveBtn.textContent = "Stop Live Inference";
+        captureBtn.disabled = true;
+        cameraLiveOutput.hidden = true;
+        cameraLiveOutput.textContent = "";
+        cameraStatus.textContent =
+            "Sampling camera frames; VLM runs only for scene changes or heartbeat frames.";
+        cameraLoopPromise = (async () => {
+            let sampleTimer = null;
+            let processing = false;
+            try {
+                cameraStatus.textContent =
+                    "Waiting for camera frames before starting inference...";
+                await waitForCameraReady();
+                audioMeter = createMicrophoneMeter(cameraStream);
+                cameraStatus.textContent = audioMeter.available
+                    ? "Sampling camera and microphone; VLM runs on verified events or heartbeat frames."
+                    : "Microphone unavailable; continuing with visual-only event detection.";
+                const session = await beginVideoSession({
+                    single_result: false,
+                    audio_source: audioMeter.available
+                        ? "browser microphone"
+                        : "unavailable"
+                });
+                sessionId = session.session_id;
+                const streamStartedAt = performance.now();
+                const sampleInterval = session.sample_interval_ms || 500;
+                let capturing = false;
+
+                async function captureSample() {
+                    if (cameraVideo.videoWidth <= 0) {
+                        await waitForCameraReady(2000);
+                    }
+                    if (!cameraVideo.videoWidth) {
+                        throw new Error(
+                            "Camera preview stopped producing frames."
+                        );
+                    }
+                    return {
+                        blob: await frameBlob(cameraVideo, canvas),
+                        timestamp:
+                            (performance.now() - streamStartedAt) / 1000,
+                        audio: audioMeter.sample()
+                    };
+                }
+
+                async function handleResult(result) {
+                    if (result.should_infer) {
+                        outputs.push(...(result.recovered_outputs || []));
+                        outputs.push(result);
+                        showLiveCameraOutputs(outputs, result);
+                    }
+                    cameraStatus.textContent = describeCameraGate(result);
+                }
+
+                async function processSample(sample) {
+                    const result = await submitVideoFrame(
+                        sessionId,
+                        sample.blob,
+                        sample.timestamp,
+                        sample.audio
+                    );
+                    await handleResult(result);
+                }
+
+                async function drainSamples() {
+                    if (processing) return;
+                    processing = true;
+                    try {
+                        while (pendingSamples.length && cameraInferenceActive) {
+                            await processSample(pendingSamples.shift());
+                        }
+                    } finally {
+                        processing = false;
+                        if (pendingSamples.length && cameraInferenceActive) {
+                            await drainSamples();
+                        }
+                    }
+                }
+
+                async function onSampleTick() {
+                    if (!cameraInferenceActive || !cameraStream || capturing) {
+                        return;
+                    }
+                    capturing = true;
+                    try {
+                        pendingSamples.push(await captureSample());
+                        if (pendingSamples.length > 24) {
+                            // Never drop the oldest frame: while the VLM is busy
+                            // it is the one closest to the event that started.
+                            // Thin the middle of the queue instead.
+                            pendingSamples.splice(
+                                Math.floor(pendingSamples.length / 2), 1
+                            );
+                        }
+                        if (processing) {
+                            cameraStatus.textContent =
+                                `VLM is busy; queued ${pendingSamples.length} ` +
+                                "later camera frame(s) so a scene change is not dropped.";
+                            return;
+                        }
+                        await drainSamples();
+                    } catch (error) {
+                        cameraStatus.textContent = error.message;
+                    } finally {
+                        capturing = false;
+                    }
+                }
+
+                await onSampleTick();
+                sampleTimer = setInterval(() => {
+                    onSampleTick().catch(error => {
+                        cameraStatus.textContent = error.message;
+                    });
+                }, sampleInterval);
+
+                while (cameraInferenceActive && cameraStream) {
+                    await new Promise(resolve => setTimeout(resolve, 150));
+                }
+                if (sampleTimer) {
+                    clearInterval(sampleTimer);
+                    sampleTimer = null;
+                }
+                while (processing) {
+                    await new Promise(resolve => setTimeout(resolve, 50));
+                }
+
+                const metrics = await finishVideoSession(sessionId);
+                sessionFinished = true;
+                displayVideoSummary(outputs, metrics);
+                loadSystemStats();
+            } catch (error) {
+                cameraStatus.textContent = error.message;
+                errorBox.innerHTML =
+                    `<div class="error">${escapeHtml(error.message)}</div>`;
+            } finally {
+                if (sampleTimer) clearInterval(sampleTimer);
+                if (audioMeter) await audioMeter.close();
+                cameraInferenceActive = false;
+                cameraLiveBtn.textContent = "Start Live Inference";
+                captureBtn.disabled = false;
+                if (sessionId && !sessionFinished) {
+                    try {
+                        await finishVideoSession(sessionId);
+                    } catch (error) {
+                        console.warn("Could not close the interrupted camera session:", error);
+                    }
+                }
+                cameraLoopPromise = null;
+            }
+        })();
+        await cameraLoopPromise;
+    }
+
+
+    /* =========================================================
+       RUN INFERENCE
+    ========================================================== */
+
+    const runBtn =
+        document.getElementById("runBtn");
+
+    const loading =
+        document.getElementById("loading");
+
+    const loadingMessage =
+        document.getElementById("loadingMessage");
+
+    const errorBox =
+        document.getElementById("errorBox");
+
+
+    runBtn.addEventListener("click", async () => {
+
+        errorBox.innerHTML = "";
+
+        if (!selectedFile) {
+
+            errorBox.innerHTML =
+                '<div class="error">Please upload or capture an image first.</div>';
+
+            return;
+
+        }
+
+        if (selectedFile.type.startsWith("video/")) {
+            runBtn.disabled = true;
+            loading.classList.add("show");
+            loadingMessage.textContent =
+                "Opening video and preparing event-driven inference...";
+            try {
+                await processUploadedVideo(selectedFile);
+            } catch (error) {
+                errorBox.innerHTML =
+                    `<div class="error">${escapeHtml(error.message)}</div>`;
+            } finally {
+                runBtn.disabled = false;
+                loading.classList.remove("show");
+                loadingMessage.textContent = "Running multimodal inference...";
+            }
+            return;
+        }
+
+        const formData =
+            new FormData();
+
+        formData.append(
+            "image",
+            selectedFile
+        );
+
+
+        const variant =
+            document.getElementById("variantSelect").value;
+
+        const priority =
+            document.getElementById("prioritySelect").value;
+
+        const task =
+            document.getElementById("taskSelect").value;
+
+        const question =
+            document.getElementById("questionInput").value;
+
+
+        /*
+         * Auto selection is controlled by the adaptive selector.
+         * For manual variants, adaptive is disabled.
+         */
+
+        const adaptive =
+            variant === "auto";
+
+
+        formData.append(
+            "variant",
+            adaptive ? "quantized" : variant
+        );
+
+        formData.append(
+            "adaptive",
+            adaptive ? "true" : "false"
+        );
+
+        formData.append(
+            "priority",
+            priority
+        );
+
+        formData.append(
+            "task",
+            task
+        );
+
+        formData.append(
+            "question",
+            question
+        );
+
+        const latencyTarget =
+            document.getElementById("latencyTarget").value;
+        if (latencyTarget) {
+            formData.append("max_latency_ms", latencyTarget);
+        }
+
+        runBtn.disabled = true;
+
+        loading.classList.add("show");
+        loadingMessage.textContent =
+            "Running inference. Weights stay in memory after the first load.";
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/predict",
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error ||
+                    "Inference failed."
+                );
+            }
+
+
+            displayPrediction(data);
+
+            loadSystemStats();
+
+        } catch (error) {
+
+            errorBox.innerHTML =
+                `<div class="error">${escapeHtml(error.message)}</div>`;
+
+        } finally {
+
+            runBtn.disabled = false;
+
+            loading.classList.remove("show");
+
+        }
+
+    });
+
+
+    /* =========================================================
+       DISPLAY PREDICTION
+    ========================================================== */
+
+    function displayPrediction(data) {
+
+        lastInferenceLatency =
+            data.latency_ms ??
+            data.inference_time;
+
+        const resultCard =
+            document.getElementById("resultCard");
+
+        const decisionCard =
+            document.getElementById("decisionCard");
+
+
+        resultCard.style.display = "block";
+        document.getElementById("videoMetrics").style.display = "none";
+        document.getElementById("videoEvidence").replaceChildren();
+
+        document.getElementById("resultText").textContent =
+            data.output ||
+            data.caption ||
+            data.answer ||
+            "No output returned.";
+
+
+        document.getElementById("resultLatency").textContent =
+            formatDurationMs(data.latency_ms ?? data.inference_time);
+
+        const cacheLabel = document.getElementById("resultCache");
+        if (data.cache_hit) {
+            cacheLabel.textContent = "reused from RAM";
+        } else if (data.model_load_ms != null) {
+            cacheLabel.textContent =
+                formatDurationMs(data.model_load_ms) + " (first load)";
+        } else {
+            cacheLabel.textContent = "--";
+        }
+
+
+        document.getElementById("resultSize").textContent =
+            formatMb(
+                data.file_size ||
+                data.size_mb ||
+                data.model_size_mb
+            );
+
+
+        document.getElementById("resultFootprint").textContent =
+            formatMb(
+                data.ram_footprint ||
+                data.model_footprint_mb ||
+                data.footprint_mb
+            );
+
+
+        document.getElementById("resultModelBadge").textContent =
+            data.model_display ||
+            data.model ||
+            "Selected Model";
+
+
+        if (data.selection) {
+
+            decisionCard.style.display = "block";
+
+            const selection =
+                data.selection;
+
+
+            document.getElementById("decisionModel").textContent =
+                selection.display_name ||
+                selection.model_display ||
+                selection.model ||
+                data.model ||
+                "Selected Model";
+
+
+            document.getElementById("decisionRam").textContent =
+                formatGb(
+                    selection.available_ram_mb
+                );
+
+
+            document.getElementById("decisionBudget").textContent =
+                formatMb(
+                    selection.safe_budget_mb ||
+                    selection.safe_ram_budget_mb
+                );
+
+
+            document.getElementById("decisionResolution").textContent =
+                selection.input_resolution ||
+                selection.recommended_input_resolution ||
+                "--";
+
+
+            document.getElementById("decisionCompression").textContent =
+                selection.compression ||
+                selection.compression_method ||
+                "--";
+
+
+            document.getElementById("decisionReason").textContent =
+                selection.reason ||
+                selection.explanation ||
+                data.reason ||
+                "Model selected according to current resource constraints and optimization priority.";
+
+        }
+
+    }
+
+
+    /* =========================================================
+       RESOURCE SIMULATION
+    ========================================================== */
+
+    const simulateBtn =
+        document.getElementById("simulateBtn");
+
+
+    simulateBtn.addEventListener("click", async () => {
+
+        const ram =
+            Number(
+                document.getElementById("simRam").value
+            );
+
+        const cpu =
+            Number(
+                document.getElementById("simCpu").value
+            );
+
+        const priority =
+            document.getElementById("simPriority").value;
+
+
+        if (!ram || ram <= 0 || !cpu || cpu <= 0) {
+
+            alert(
+                "Please enter valid RAM and CPU core values."
+            );
+
+            return;
+
+        }
+
+
+        simulateBtn.disabled = true;
+
+        simulateBtn.textContent =
+            "Simulating...";
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/simulate-selection",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            ram_mb: ram,
+                            cpu_cores: cpu,
+                            priority: priority
+                        })
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.error ||
+                    "Simulation failed."
+                );
+
+            }
+
+
+            displaySimulation(data);
+
+        } catch (error) {
+
+            document.getElementById(
+                "simulationResult"
+            ).innerHTML =
+                `<div class="error">${escapeHtml(error.message)}</div>`;
+
+        } finally {
+
+            simulateBtn.disabled = false;
+
+            simulateBtn.textContent =
+                "Simulate Device";
+
+        }
+
+    });
+
+
+    function displaySimulation(data) {
+
+        const result =
+            data.selection ||
+            data;
+
+
+        const name =
+            result.display_name ||
+            result.model_display ||
+            result.model ||
+            "Selected Model";
+
+
+        const ram =
+            result.available_ram_mb ??
+            data.available_ram_mb ??
+            Number(
+                document.getElementById("simRam").value
+            );
+
+
+        const cpu =
+            result.cpu_cores ??
+            data.cpu_cores ??
+            Number(
+                document.getElementById("simCpu").value
+            );
+
+
+        const priority =
+            result.priority ||
+            data.priority ||
+            document.getElementById("simPriority").value;
+
+
+        const size =
+            result.size_mb ??
+            result.model_size_mb;
+
+
+        const footprint =
+            result.model_footprint_mb ??
+            result.footprint_mb;
+
+
+        const latency =
+            result.mean_latency_ms ??
+            result.latency_ms;
+
+
+        const bleu =
+            result.bleu4 ??
+            result.bleu;
+
+
+        const resolution =
+            result.input_resolution ||
+            result.recommended_input_resolution ||
+            "--";
+
+
+        const reason =
+            result.reason ||
+            result.explanation ||
+            data.reason ||
+            "Selection completed using the resource-aware model selector.";
+
+
+        document.getElementById(
+            "simulationResult"
+        ).innerHTML = `
+
+            <div class="decision-header">
+
+                <div>
+
+                    <div class="metric-label">
+                        ADAPTIVE MODEL DECISION
+                    </div>
+
+                    <div class="decision-model">
+                        ${escapeHtml(name)}
+                    </div>
+
+                </div>
+
+                <span class="badge badge-green">
+                    SELECTED
+                </span>
+
+            </div>
+
+
+            <div class="decision-grid">
+
+                <div class="decision-item">
+                    <span>Simulated RAM</span>
+                    <strong>${formatGb(ram)}</strong>
+                </div>
+
+                <div class="decision-item">
+                    <span>CPU Cores</span>
+                    <strong>${escapeHtml(String(cpu))}</strong>
+                </div>
+
+                <div class="decision-item">
+                    <span>Priority</span>
+                    <strong>${escapeHtml(String(priority))}</strong>
+                </div>
+
+                <div class="decision-item">
+                    <span>Selected Model</span>
+                    <strong>${escapeHtml(name)}</strong>
+                </div>
+
+                <div class="decision-item">
+                    <span>Model Size</span>
+                    <strong>${formatMb(size)}</strong>
+                </div>
+
+                <div class="decision-item">
+                    <span>RAM Footprint</span>
+                    <strong>${formatMb(footprint)}</strong>
+                </div>
+
+                <div class="decision-item">
+                    <span>Mean Latency</span>
+                    <strong>${formatDurationMs(latency)}</strong>
+                </div>
+
+                <div class="decision-item">
+                    <span>BLEU-4</span>
+                    <strong>${formatBleu(bleu)}</strong>
+                </div>
+
+            </div>
+
+
+            <div class="why-box">
+
+                <strong style="color:#dcecff;">
+                    Why was this model selected?
+                </strong>
+
+                <br><br>
+
+                ${escapeHtml(reason)}
+
+                <br><br>
+
+                Recommended input resolution:
+                <strong>${escapeHtml(String(resolution))}</strong>
+
+            </div>
+        `;
+
+    }
+
+
+    /* =========================================================
+       COMPARISON
+    ========================================================== */
+
+    async function loadReviewStatus() {
+        const coverage = document.getElementById("reviewCoverage");
+        const snapshot = document.getElementById("reviewSnapshot");
+        const error = document.getElementById("reviewError");
+        error.textContent = "";
+        coverage.textContent = "Loading...";
+
+        try {
+            const response = await fetch("/api/review-report");
+            const report = await response.json();
+            if (!response.ok) {
+                throw new Error(report.error || "Unable to load review evidence.");
+            }
+            const summary = report.benchmark_summary;
+            coverage.textContent =
+                `${summary.available_variant_count} / ${summary.configured_variant_count}`;
+            snapshot.textContent =
+                `Backend: ${report.system_snapshot.backend}; report generated ${report.generated_at_utc}. ` +
+                "The source benchmark files do not record their run date.";
+        } catch (requestError) {
+            coverage.textContent = "Unavailable";
+            error.textContent = requestError.message;
+        }
+    }
+
+
+    async function loadComparison() {
+
+        const body =
+            document.getElementById("comparisonBody");
+
+
+        try {
+
+            const response =
+                await fetch("/api/comparison");
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error ||
+                    "Unable to load comparison."
+                );
+            }
+
+
+            const rows =
+                data.rows ||
+                data.results ||
+                [];
+
+            updateComparisonHighlights(rows);
+
+            if (!rows.length) {
+
+                body.innerHTML = `
+                    <tr>
+                        <td colspan="7">
+                            No benchmark results available.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+
+            body.innerHTML =
+                rows.map(row => {
+
+                    const model =
+                        row.display_name ||
+                        row.model_display ||
+                        row.model ||
+                        "Model";
+
+
+                    const isInt8 =
+                        String(model)
+                            .toLowerCase()
+                            .includes("int8");
+
+
+                    return `
+
+                        <tr class="${isInt8 ? "highlight" : ""}">
+
+                            <td>
+                                <span class="model-name">
+                                    ${escapeHtml(model)}
+                                </span>
+                            </td>
+
+                            <td>
+                                ${formatMb(
+                                    row.size_mb ||
+                                    row.model_size_mb
+                                )}
+                            </td>
+
+                            <td>
+                                ${formatMb(
+                                    row.model_footprint_mb ||
+                                    row.footprint_mb
+                                )}
+                            </td>
+
+                            <td>
+                                ${formatDurationMs(
+                                    row.mean_latency_ms ??
+                                    row.latency_ms
+                                )}
+                            </td>
+
+                            <td>
+                                ${formatDurationMs(
+                                    row.p95_latency_ms
+                                )}
+                            </td>
+
+                            <td>
+                                ${formatBleu(
+                                    row.bleu4 ||
+                                    row.bleu
+                                )}
+                            </td>
+
+                            <td>
+                                <span class="compression">
+                                    ${
+                                        row.compression_vs_baseline ||
+                                        row.compression ||
+                                        "Baseline"
+                                    }
+                                </span>
+                            </td>
+
+                        </tr>
+                    `;
+
+                }).join("");
+
+
+        } catch (error) {
+            updateComparisonHighlights([]);
+
+            body.innerHTML = `
+                <tr>
+                    <td colspan="7">
+                        <div class="error">
+                            ${escapeHtml(error.message)}
+                        </div>
+                    </td>
+                </tr>
+            `;
+
+        }
+
+    }
+
+    function updateComparisonHighlights(rows) {
+        const metrics = [
+            {
+                key: "size_mb",
+                valueId: "bestModelSize",
+                nameId: "bestModelSizeName",
+                format: formatMb,
+                compare: (left, right) => left - right
+            },
+            {
+                key: "latency_ms",
+                valueId: "lowestModelLatency",
+                nameId: "lowestModelLatencyName",
+                format: formatDurationMs,
+                compare: (left, right) => left - right
+            },
+            {
+                key: "bleu4",
+                valueId: "highestModelBleu",
+                nameId: "highestModelBleuName",
+                format: formatBleu,
+                compare: (left, right) => right - left
+            }
+        ];
+
+        metrics.forEach(metric => {
+            const available = rows
+                .map(row => ({
+                    row,
+                    value: Number(row[metric.key])
+                }))
+                .filter(item =>
+                    rowHasMetric(item.row, metric.key) &&
+                    Number.isFinite(item.value)
+                )
+                .sort((left, right) =>
+                    metric.compare(left.value, right.value)
+                );
+            const valueElement = document.getElementById(metric.valueId);
+            const nameElement = document.getElementById(metric.nameId);
+            if (!available.length) {
+                valueElement.textContent = "--";
+                nameElement.textContent = "No recorded value available";
+                return;
+            }
+            valueElement.textContent = metric.format(available[0].value);
+            nameElement.textContent =
+                available[0].row.model + " · recorded benchmark";
+        });
+    }
+
+    function rowHasMetric(row, key) {
+        return row[key] !== null &&
+            row[key] !== undefined &&
+            row[key] !== "";
+    }
+
+
+    /* =========================================================
+       SYSTEM STATS
+    ========================================================== */
+
+     let lastInferenceLatency = null;
+
+    async function loadSystemStats() {
+
+        try {
+
+            const response =
+                await fetch(
+                    "/api/system_stats"
+                );
+
+
+            const data =
+                await response.json();
+
+
+            if (!response.ok) {
+                return;
+            }
+
+
+            const cpu =
+                Number(
+                    data.cpu_percent ??
+                    data.cpu_usage ??
+                    0
+                );
+
+
+            const ramPercent =
+                Number(
+                    data.ram_percent ??
+                    data.memory_percent ??
+                    data.ram_used_percent ??
+                    data.ram_used_pct ??
+                    0
+                );
+
+
+            const available =
+                data.available_ram_gb ??
+                data.ram_available_gb ??
+                (
+                    data.available_ram_mb
+                        ? Number(data.available_ram_mb) / 1024
+                        : null
+                );
+
+
+            const total =
+                data.total_ram_gb ??
+                data.total_ram ??
+                (
+                    data.total_ram_mb
+                        ? Number(data.total_ram_mb) / 1024
+                        : null
+                );
+
+
+            const process =
+                data.process_ram_mb ??
+                data.process_memory_mb ??
+                data.process_rss_mb;
+
+
+            const cores =
+                data.cpu_cores ??
+                data.cores;
+
+
+            const temperature =
+                data.temperature ??
+                data.cpu_temperature ??
+                "N/A";
+
+
+            const lastLatency =
+                data.last_inference_time ??
+                data.last_latency ??
+                data.last_inference_latency ??
+                lastInferenceLatency;
+
+
+            /* Dashboard */
+
+            document.getElementById(
+                "dashRam"
+            ).textContent =
+                available != null
+                    ? Number(available).toFixed(2) + " GB"
+                    : "--";
+
+
+            document.getElementById(
+                "dashLatency"
+            ).textContent =
+                formatDurationMs(lastLatency);
+
+
+            /* Monitoring */
+
+            document.getElementById(
+                "monitorCpu"
+            ).textContent =
+                Number(cpu).toFixed(1) + "%";
+
+
+            document.getElementById(
+                "monitorRam"
+            ).textContent =
+                Number(ramPercent).toFixed(1) + "%";
+
+
+            document.getElementById(
+                "cpuBar"
+            ).style.width =
+                Math.min(
+                    Math.max(cpu, 0),
+                    100
+                ) + "%";
+
+
+            document.getElementById(
+                "ramBar"
+            ).style.width =
+                Math.min(
+                    Math.max(ramPercent, 0),
+                    100
+                ) + "%";
+
+
+            document.getElementById(
+                "totalRam"
+            ).textContent =
+                total != null
+                    ? Number(total).toFixed(2) + " GB"
+                    : "--";
+
+
+            document.getElementById(
+                "availableRam"
+            ).textContent =
+                available != null
+                    ? Number(available).toFixed(2) + " GB"
+                    : "--";
+
+
+            document.getElementById(
+                "processRam"
+            ).textContent =
+                process != null
+                    ? Number(process).toFixed(2) + " MB"
+                    : "--";
+
+
+            document.getElementById(
+                "cpuCores"
+            ).textContent =
+                cores ?? "--";
+
+
+            document.getElementById(
+                "temperature"
+            ).textContent =
+                temperature === null
+                    ? "N/A"
+                    : String(temperature);
+
+
+            document.getElementById(
+                "monitorLatency"
+            ).textContent =
+                formatDurationMs(lastLatency);
+
+
+        } catch (error) {
+
+            console.warn(
+                "System stats unavailable:",
+                error
+            );
+
+        }
+
+    }
+
+
+    /* =========================================================
+       FORMATTING HELPERS
+    ========================================================== */
+
+    function formatMb(value) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            Number.isNaN(Number(value))
+        ) {
+            return "--";
+        }
+
+        return Number(value).toFixed(2) + " MB";
+
+    }
+
+
+    function formatGb(value) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            Number.isNaN(Number(value))
+        ) {
+            return "--";
+        }
+
+        let gb =
+            Number(value);
+
+        /*
+         * Values above 100 are assumed to be MB.
+         */
+
+        if (gb > 100) {
+            gb = gb / 1024;
+        }
+
+        return gb.toFixed(2) + " GB";
+
+    }
+
+
+    function formatSeconds(value) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            Number.isNaN(Number(value))
+        ) {
+            return "--";
+        }
+
+        let seconds =
+            Number(value);
+
+        /*
+         * Backend may provide milliseconds.
+         */
+
+        if (seconds > 1000) {
+            seconds = seconds / 1000;
+        }
+
+        return seconds.toFixed(2) + " s";
+
+    }
+
+    function formatDurationMs(value) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            Number.isNaN(Number(value))
+        ) {
+            return "--";
+        }
+
+        const ms = Number(value);
+        if (ms >= 1000) {
+            return (ms / 1000).toFixed(2) + " s";
+        }
+        return Math.round(ms) + " ms";
+
+    }
+
+
+    function formatBleu(value) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === "" ||
+            Number.isNaN(Number(value))
+        ) {
+            return "--";
+        }
+
+        return Number(value).toFixed(4);
+
+    }
+
+
+    function escapeHtml(value) {
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+
+    }
+
+
+    function formatModelBytes(value) {
+
+        const bytes = Number(value);
+        if (!Number.isFinite(bytes) || bytes < 0) {
+            return "--";
+        }
+        return (bytes / (1024 * 1024)).toFixed(1) + " MiB";
+
+    }
+
+
+    async function submitModelCompression(event) {
+
+        event.preventDefault();
+        const fileInput = document.getElementById("modelBundleInput");
+        const status = document.getElementById("modelCompressionStatus");
+        const result = document.getElementById("modelCompressionResult");
+        const submitButton = document.getElementById("startModelCompression");
+        const file = fileInput.files[0];
+        if (!file) {
+            status.textContent = "Choose a model ZIP before starting.";
+            return;
+        }
+
+        result.style.display = "none";
+        submitButton.disabled = true;
+        status.textContent = "Uploading model bundle...";
+
+        try {
+            const formData = new FormData();
+            formData.append("model_bundle", file);
+            const pruningEnabled =
+                document.getElementById("enableModelPruning").checked;
+            const ratio = pruningEnabled
+                ? Number(document.getElementById("modelPruneRatio").value) / 100
+                : 0;
+            formData.append("prune_ratio", String(ratio));
+
+            let response = await fetch("/api/compression/jobs", {
+                method: "POST",
+                body: formData
+            });
+            let payload = await response.json();
+            if (!response.ok) {
+                throw new Error(payload.error || "Unable to start compression.");
+            }
+
+            const statusUrl = payload.status_url;
+            if (!statusUrl) {
+                throw new Error("Compression service did not return a job status URL.");
+            }
+            status.textContent = "Compression queued...";
+            while (true) {
+                await new Promise(resolve => setTimeout(resolve, 1200));
+                response = await fetch(statusUrl);
+                payload = await response.json();
+                if (!response.ok) {
+                    throw new Error(payload.error || "Unable to read compression status.");
+                }
+                status.textContent = payload.progress || payload.status;
+                if (payload.status === "error") {
+                    throw new Error(payload.error || "Compression failed.");
+                }
+                if (payload.status === "complete") {
+                    const metrics = payload.result;
+                    const reduction = Number(metrics.size_reduction_pct);
+                    document.getElementById("compressionInputSize").textContent =
+                        formatModelBytes(metrics.input_archive_bytes);
+                    document.getElementById("compressionOutputSize").textContent =
+                        formatModelBytes(metrics.output_bundle_bytes);
+                    document.getElementById("compressionReduction").textContent =
+                        Number.isFinite(reduction)
+                            ? `${Math.abs(reduction).toFixed(1)}% ${reduction >= 0 ? "smaller" : "larger"}`
+                            : "unavailable";
+                    document.getElementById("compressionLayerCount").textContent =
+                        String(metrics.selected_linear_layers);
+                    document.getElementById("compressionSparsity").textContent =
+                        `${Number(metrics.final_selected_weight_sparsity_pct).toFixed(1)}%`;
+                    const download = document.getElementById("compressedModelDownload");
+                    download.href = payload.download_url;
+                    result.style.display = "block";
+                    status.textContent = "Compression complete. The bundle includes its safe loader.";
+                    return;
+                }
+            }
+        } catch (error) {
+            status.textContent = error.message || "Compression failed.";
+        } finally {
+            submitButton.disabled = false;
+        }
+
+    }
+
+
+    /* =========================================================
+       INITIALIZATION
+    ========================================================== */
+
+    loadSystemStats();
+
+    loadComparison();
+
+    const pruningEnabled = document.getElementById("enableModelPruning");
+    const pruningRange = document.getElementById("modelPruneRatio");
+    pruningEnabled.addEventListener("change", () => {
+        pruningRange.disabled = !pruningEnabled.checked;
+    });
+    pruningRange.addEventListener("input", () => {
+        document.getElementById("modelPruneRatioValue").textContent =
+            pruningRange.value + "%";
+    });
+    document.getElementById("modelCompressionForm").addEventListener(
+        "submit",
+        submitModelCompression
+    );
+
+
+    /*
+     * Refresh system information every 5 seconds.
+     */
+
+    setInterval(
+        loadSystemStats,
+        5000
+    );
+
+</script>
+
+</body>
+</html>
