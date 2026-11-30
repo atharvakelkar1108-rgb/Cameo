@@ -1,5 +1,3 @@
-> **Start here:** see [RUN_GUIDE.md](RUN_GUIDE.md) for step-by-step setup and run instructions, and [CHANGES.md](CHANGES.md) for what changed.
-
 # CAMEO: Compressed AI for Multimodal Edge Optimization
 
 CAMEO is an image-captioning project that evaluates practical model
